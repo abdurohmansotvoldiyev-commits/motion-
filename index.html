@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Kaloriya lagani</title>
+<meta name="claude:search" content="Ovqat suratidan kaloriya hisoblaydigan shaxsiy kundalik (calorie counter, food photo tracker). Ovqat surati yuklanadi, Claude tarkibi, grammi, kaloriyasi, oqsil, yog' va uglevodini taxmin qiladi, qiymatlar USDA jadvalidan olinadi, odam tuzatib saqlaydi. Kunlik me'yor va haftalik ustunlar bor. Ko'k-oq paxta gulli lagan ko'rinishida, o'zbek tilida.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1433);--ink:light-dark(#10183a,#eef1ff);--dim:light-dark(#535b7d,#a9b3dc);--line:light-dark(#d5daee,#2b3870);--field:light-dark(#1c3fae,#14297a);--soft:light-dark(#edf1ff,#142052);--red:light-dark(#c8193c,#ff6c85);--btn:#c8193c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}h1{font-size:20px;font-weight:800}h2{font-size:24px;line-height:1.15;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;font-weight:600;background:var(--soft);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.go{background:var(--btn);color:#fff}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--dim)}label input,label select{margin-top:4px;color:var(--ink);font-size:16px}
+.in{max-width:1080px;margin:auto;padding-inline:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#top{background:var(--field);color:#fff;padding-block:12px 32px}
+#top :focus-visible{outline-color:#fff}
+#top button:not(.go){background:#ffffff24;color:#fff}
+header{display:flex;gap:8px;align-items:center;margin-bottom:12px}header h1{flex:1}
+claude-share{--claude-color:#fff;--claude-background:transparent}
+#hero{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:center}
+#plate{position:relative;width:min(100%,400px);aspect-ratio:1;margin:auto}
+#plate svg{display:block;width:100%;height:100%}
+#mid{position:absolute;inset:27%;display:grid;place-content:center;text-align:center;color:#10183a;border-radius:50%}
+#mid b{font-size:clamp(38px,12vw,54px);line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#mid span{font-size:14px;color:#535b7d}
+#pic{position:absolute;inset:23%;width:54%;height:54%;object-fit:cover;border-radius:50%}
+#arc{transition:stroke-dasharray .5s}
+.busy #arc{animation:turn 1.3s linear infinite;transform-origin:200px 200px}
+@keyframes turn{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.busy #arc{animation:none}#arc{transition:none}}
+#side{display:grid;gap:16px}
+#days{justify-content:space-between}#days strong{font-size:20px}
+#mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#mac b{display:block;font-size:24px;line-height:1.2}
+#shoot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#shoot .go{grid-column:1/-1;min-height:56px;font-size:18px}
+#msg{min-height:24px}
+main{display:grid;gap:40px;padding-block:32px 64px}
+#edit{display:grid;gap:14px;background:var(--soft);border-radius:18px;padding:18px;scroll-margin-top:12px}
+#edit button:not(.go){background:var(--bg)}
+.it{display:grid;grid-template-columns:1fr 1fr 72px 44px;gap:8px;align-items:end;border-top:1px solid var(--line);padding-top:12px}
+.it .n,.it p{grid-column:1/-1}.it p{overflow-wrap:anywhere}.it output{font-weight:800;line-height:44px;text-align:end}.it button{padding:0}
+.sum{font-size:32px;font-weight:800;line-height:1.1}
+.dim{color:var(--dim);font-size:14px}
+.meal{display:grid;grid-template-columns:60px 1fr auto;gap:14px;align-items:center;width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;font-weight:400}
+.meal img,.meal i{width:60px;height:60px;border-radius:50%;object-fit:cover;background:var(--soft);border:3px solid var(--field)}
+.meal strong{display:block;overflow-wrap:anywhere}.meal b{font-size:20px}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+#week button{background:none;padding:0;display:grid;grid-template-rows:22px 130px 28px;text-align:center;font-size:13px}
+#week i{display:flex;align-items:end;border-bottom:2px solid var(--ink)}
+#week u{display:block;width:100%;background:var(--field);border-radius:6px 6px 0 0}
+#week .on u{background:var(--red)}#week .on span{font-weight:800;color:var(--red)}
+:root[data-theme=dark] #week button:not(.on) u{background:#5f82f5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #week button:not(.on) u{background:#5f82f5}}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 32px));padding:20px}
+dialog::backdrop{background:#0b1433b0}dialog form{display:grid;gap:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:#10183a;color:#fff;border:1px solid #5f72b8;border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center}
+#toast button{background:#ffffff24;color:#fff}
+@media(min-width:680px){#hero{grid-template-columns:1.1fr 1fr;gap:40px}.it{grid-template-columns:2fr 1fr 1fr 80px 44px}.it .n{grid-column:auto}}
+</style>
+</head>
+<body>
+<section id="top"><div class="in">
+<header><h1>Kaloriya lagani</h1><button id="goalBtn">Me'yor</button><claude-share></claude-share></header>
+<div id="hero">
+ <div id="plate"><svg viewBox="0 0 400 400" aria-hidden="true">
+  <defs><g id="boll" fill="none" stroke="#1c3fae" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+   <path fill="#1c3fae" stroke="none" d="M200 55c-19-3-25-15-23-28 9 3 14 9 16 15 0-9 3-17 7-23 4 6 7 14 7 23 2-6 7-12 16-15 2 13-4 25-23 28z"/><path d="M200 48V29M190 47c-4-3-7-7-9-12M210 47c4-3 7-7 9-12" stroke="#fff" stroke-width="2"/><path d="M200 55v8"/></g>
+   <path id="leaf" fill="#1c3fae" d="M200 24c5 8 5 18 0 26-5-8-5-18 0-26z"/></defs>
+  <ellipse cx="200" cy="208" rx="190" ry="190" fill="#0b1f66" opacity=".45"/>
+  <circle cx="200" cy="200" r="192" fill="#fff"/><circle cx="200" cy="200" r="187" fill="none" stroke="#1c3fae" stroke-width="4"/>
+  <g id="rim"></g>
+  <circle cx="200" cy="200" r="127" fill="#fff" stroke="#1c3fae" stroke-width="2"/>
+  <circle cx="200" cy="200" r="117" fill="none" stroke="#dde4fb" stroke-width="13"/>
+  <circle id="arc" cx="200" cy="200" r="117" fill="none" stroke="#c8193c" stroke-width="13" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 200 200)"/>
+ </svg><div id="mid"><b id="kcal">0</b><span id="left"></span></div><img id="pic" alt="Tanlangan ovqat surati" hidden></div>
+ <div id="side">
+  <div id="days" class="row"><button id="prev" aria-label="Oldingi kun">‹</button><strong id="day"></strong><button id="next" aria-label="Keyingi kun">›</button></div>
+  <div id="mac"></div>
+  <div id="shoot"><button id="cam" class="go">Ovqatni suratga olish</button><button id="gal">Galereyadan</button><button id="txt">Yozib kiritish</button></div>
+  <button id="stop" hidden>To'xtatish</button>
+  <p id="msg" role="status"></p>
+ </div>
+</div>
+<input type="file" id="camF" accept="image/*" capture="environment" hidden><input type="file" id="galF" accept="image/*" hidden>
+</div></section>
+<main class="in">
+<section id="edit" hidden>
+ <label>Ovqat nomi<input id="name" maxlength="120"></label>
+ <div><p class="sum" id="sum"></p><p class="dim" id="range"></p><p id="note" class="dim"></p></div>
+ <div id="items" style="display:grid;gap:12px"></div>
+ <button id="add">Tarkib qo'shish</button>
+ <div id="fix"><label for="hint">Xato bo'lsa, yozib ayting</label><div class="row" style="flex-wrap:nowrap;margin-top:4px"><input id="hint" maxlength="400" placeholder="Masalan: go'shti 100 gramm, yog'i kam"><button id="again">Qayta hisoblash</button></div></div>
+ <div class="row"><button id="save" class="go">Saqlash</button><button id="copy">Bugun yana yedim</button><button id="del">O'chirish</button><button id="close">Bekor qilish</button></div>
+</section>
+<section><h2 id="listH">Yeyilgan ovqatlar</h2><div id="list"></div></section>
+<section><h2>Shu hafta</h2><p class="dim" id="avg"></p><div id="week"></div></section>
+<p class="dim">Suratdan hisoblangan kaloriya taxminiy: yog', shakar va porsiya chuqurligi suratda to'liq ko'rinmaydi. Tibbiy parhez uchun shifokorga tayaning.</p>
+<p class="dim">100 grammdagi kkal, oqsil, yog' va uglevod: USDA National Nutrient Database for Standard Reference, Release 28 (2015). Gramm va tarkibni suratdan Claude chamalaydi.</p>
+</main>
+<dialog id="words"><form id="wordsF"><h2>Nima yedingiz?</h2><label>Ovqat va miqdori<textarea id="what" rows="3" maxlength="600" required placeholder="Masalan: 1 kosa mastava, yarimta non, 1 piyola ko'k choy"></textarea></label><div class="row"><button class="go">Hisoblash</button><button type="button" class="x">Yopish</button></div></form></dialog>
+<dialog id="goal"><form id="goalF"><h2>Kunlik me'yor</h2>
+<label>Kuniga, kkal<input id="gk" type="number" inputmode="numeric" min="1200" max="6000" required></label>
+<p class="dim">Bilmasangiz, quyidagilarni to'ldirib hisoblang (18 yoshdan kattalar uchun).</p>
+<div class="two"><label>Jins<select id="sex"><option value="5">Erkak</option><option value="-161">Ayol</option></select></label><label>Yosh<input id="age" type="number" inputmode="numeric" min="18" max="100"></label><label>Bo'y, sm<input id="hei" type="number" inputmode="numeric" min="120" max="230"></label><label>Vazn, kg<input id="wei" type="number" inputmode="decimal" step="0.1" min="35" max="300"></label></div>
+<label>Harakat<select id="act"><option value="1.2">Asosan o'tirib ishlayman</option><option value="1.375">Haftasiga 1–3 marta mashq</option><option value="1.55">Haftasiga 3–5 marta mashq</option><option value="1.725">Deyarli har kuni og'ir mashq</option></select></label>
+<label>Maqsad<select id="aim"><option value="1">Vaznni saqlash</option><option value="0.85">Sekin ozish</option><option value="1.1">Vazn olish</option></select></label>
+<button type="button" id="calc">Me'yorni hisoblash</button><p id="calcMsg" class="dim" role="status"></p>
+<div class="row"><button class="go">Saqlash</button><button type="button" class="x">Yopish</button></div></form></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Qaytarish</button></div>
+<script>
+{
+const $=i=>document.getElementById(i), C=window.claude, r=Math.round;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=(v,max)=>Math.min(max,Math.max(0,Number(v)||0));
+const fmt=n=>r(n).toString().replace(/\B(?=(\d{3})+$)/g,' ');
+const pad=n=>String(n).padStart(2,'0'), key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=k=>{const[a,b,c]=k.split('-');return new Date(a,b-1,c,12)}, shift=(k,n)=>{const d=day(k);d.setDate(d.getDate()+n);return key(d)};
+const today=()=>key(new Date()), mon=k=>shift(k,-((day(k).getDay()+6)%7));
+const MON='yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr'.split(' '), WD=['Du','Se','Ch','Pa','Ju','Sh','Ya'];
+const F=['k','p','f','c'], tot=its=>Object.fromEntries(F.map(x=>[x,(its||[]).reduce((s,i)=>s+num(i[x],902)*num(i.g,5000)/100,0)]));
+
+let table=null;
+const words=t=>String(t).toLowerCase().split(/[^a-z0-9%]+/).filter(w=>w&&!['and','with','or','the','of','in'].includes(w)).map(w=>w.replace(/(oe|ie)s$/,m=>m[0]==='o'?'o':'y').replace(/([^s])s$/,'$1'));
+const loadTable=()=>table||(table=fetch('usda.json').then(x=>{if(!x.ok)throw 0;return x.json()}).then(a=>{const df={},rows=a.map(([id,n,k,p,f,c,por])=>{const w=words(n);new Set(w).forEach(x=>df[x]=(df[x]||0)+1);return{id,n,k,p,f,c,por,w}});return{rows,df,by:new Map(rows.map(x=>[x.id,x]))}}).catch(()=>{table=null;return null}));
+function find(T,q){
+ const ws=words(q), N=T.rows.length;
+ return T.rows.map(x=>{let s=0;ws.forEach(w=>{const i=x.w.indexOf(w);if(i>=0)s+=Math.log(N/T.df[w])*(i===0?1.6:i<3?1.2:1)});return[s-x.w.length*.12,x,s]}).filter(x=>x[2]>0).sort((a,b)=>b[0]-a[0]).slice(0,7).map(([,x])=>`${x.id} | ${x.n} | ${x.k} kcal, protein ${x.p}, fat ${x.f}, carbs ${x.c}${x.por?' | '+x.por:''}`);
+}
+let cur=today(), known=cur, goal=2000, prof={}, meals=[], draft=null, photo=null, ctl=null, col=null, unsub=null, wk='', ready=false, undoFn=null, tm;
+const say=t=>$('msg').textContent=t;
+
+$('rim').innerHTML=Array.from({length:12},(_,i)=>`<use href="#boll" transform="rotate(${i*30} 200 200)"/><use href="#leaf" transform="rotate(${i*30+15} 200 200)"/>`).join('');
+
+function draw(){
+ const ms=meals.filter(m=>m.day===cur).sort((a,b)=>a.at-b.at), t=tot(ms.flatMap(m=>m.items||[])), d=day(cur), n=today();
+ $('day').textContent=(cur===n?'Bugun, ':cur===shift(n,-1)?'Kecha, ':'')+d.getDate()+'-'+MON[d.getMonth()];
+ $('next').disabled=cur>=n;
+ $('kcal').textContent=fmt(t.k);
+ $('left').textContent=t.k>goal?fmt(t.k-goal)+' kkal ortiq':'kkal, yana '+fmt(goal-t.k);
+ if(!ctl)$('arc').setAttribute('stroke-dasharray',Math.min(100,t.k/goal*100)+' 100');
+ $('mac').innerHTML=[['Oqsil',t.p],["Yog'",t.f],['Uglevod',t.c]].map(([a,b])=>`<div><b>${fmt(b)} g</b>${a}</div>`).join('');
+ $('list').innerHTML=ms.length?ms.map(m=>{const x=new Date(m.at),s=tot(m.items);return `<button class="meal" data-id="${esc(m.id)}">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(m.thumb)?`<img src="${m.thumb}" alt="">`:'<i></i>'}<span><strong>${esc(m.name)}</strong><span class="dim">${pad(x.getHours())}:${pad(x.getMinutes())}, ${fmt((m.items||[]).reduce((a,i)=>a+num(i.g,5000),0))} g</span></span><b>${fmt(s.k)}</b></button>`}).join(''):`<p class="dim" style="padding-top:12px">${ready?"Bu kunda hali yozuv yo'q. Ovqatni suratga oling, natija shu yerda chiqadi.":'Yuklanmoqda…'}</p>`;
+ const m0=mon(cur), ds=WD.map((w,i)=>{const k=shift(m0,i);return{w,k,v:tot(meals.filter(m=>m.day===k).flatMap(m=>m.items||[])).k}}), top=Math.max(goal,...ds.map(x=>x.v)), has=ds.filter(x=>x.v);
+ $('week').innerHTML=ds.map(x=>`<button data-k="${x.k}" class="${x.k===cur?'on':''}" ${x.k>n?'disabled':''} aria-label="${x.w}, ${fmt(x.v)} kkal"><span>${x.v?fmt(x.v):''}</span><i><u style="height:${x.v/top*100}%"></u></i><span>${x.w}</span></button>`).join('');
+ $('avg').textContent=(has.length?`Yozilgan kunlarda o'rtacha ${fmt(has.reduce((a,x)=>a+x.v,0)/has.length)} kkal. `:'')+`Me'yor ${fmt(goal)} kkal.`;
+}
+function sums(){
+ const t=tot(draft.items);
+ $('sum').textContent=fmt(t.k)+' kkal';
+ const q=draft.base?t.k/draft.base:0;
+ $('range').textContent=(q&&draft.hi>draft.lo?`Ehtimoliy oraliq: ${fmt(draft.lo*q)}–${fmt(draft.hi*q)} kkal. `:'')+`Oqsil ${fmt(t.p)} g, yog' ${fmt(t.f)} g, uglevod ${fmt(t.c)} g`;
+ draft.items.forEach((i,n)=>{const o=$('o'+n);if(!o)return;o.textContent=fmt(num(i.k,902)*num(i.g,5000)/100);const t=tot([i]);$('m'+n).textContent=`Oqsil ${fmt(t.p)} g, yog' ${fmt(t.f)} g, uglevod ${fmt(t.c)} g`;$('s'+n).textContent=i.u?`Manba: USDA №${i.u}, ${i.un}`:i.me?"Kaloriyasi qo'lda kiritilgan":'Manba: Claude taxmini, jadvaldan emas'});
+}
+function editor(){
+ $('edit').hidden=!draft; if(!draft)return;
+ $('name').value=draft.name; $('note').textContent=draft.note||'';
+ $('items').innerHTML=draft.items.map((i,n)=>`<div class="it"><label class="n">Tarkib<input id="n${n}" data-n="${n}" data-f="n" value="${esc(i.n)}" maxlength="80"></label><label>Gramm<input id="g${n}" data-n="${n}" data-f="g" type="number" inputmode="decimal" min="0" value="${r(num(i.g,5000))}"></label><label>100 g, kkal<input id="k${n}" data-n="${n}" data-f="k" type="number" inputmode="decimal" min="0" max="902" value="${r(num(i.k,902))}"></label><output id="o${n}"></output><button data-x="${n}" aria-label="${esc(i.n)} – olib tashlash">✕</button><p class="dim"><span id="m${n}"></span><br><span id="s${n}"></span></p></div>`).join('');
+ $('del').hidden=$('copy').hidden=!draft.id; sums();
+}
+function busy(on){
+ $('plate').classList.toggle('busy',on); $('stop').hidden=!on; $('shoot').hidden=on; $('again').disabled=$('save').disabled=on;
+ if(on)$('arc').setAttribute('stroke-dasharray','22 100');
+ const src=on&&photo?photo.url:''; $('pic').hidden=!src; if(src)$('pic').src=src;
+}
+const ERR={not_granted:"Claude'ga ruxsat berilmadi. Sahifani yangilab, so'rov chiqqanda ruxsat bering.",sampling_disabled:"Bu hisobda Claude'dan foydalanib bo'lmaydi.",rate_limited:"Claude limiti tugadi yoki so'rov ko'payib ketdi. Birozdan keyin urinib ko'ring.",session_expired:'Claude hisobingizga qaytadan kiring.',image_rejected:"Bu surat o'qilmadi. Boshqa surat tanlang.",images_unavailable:"Bu yerda surat yuborib bo'lmaydi. Ovqatni yozib kiriting.",refused:"Claude bu suratni hisoblamadi. Boshqa surat tanlang.",invalid_json:"Javob to'liq kelmadi. Yana bir marta urinib ko'ring."};
+const none="Hisoblash faqat claude.ai yoki Claude ilovasi ichida, hisobingizga kirgan holda ishlaydi.";
+
+async function ask(text,prev){
+ if(ctl)return; const me=ctl=new AbortController(), on=cur; busy(true); say(photo?'Surat ko\'rib chiqilmoqda, bir daqiqagacha vaqt oladi…':'Hisoblanmoqda…');
+ try{
+  const sample=C?await C.use('sample'):null; if(!sample){say(none);return}
+  const T=(await sample.limits().catch(()=>null))?.tools?await loadTable():null;
+  if(me.signal.aborted){say("To'xtatildi.");return}
+  const prompt=`You are a careful nutritionist estimating a meal for a personal food diary in Uzbekistan. ${photo?'Look at the attached photo of food.':'There is no photo; use the description.'}
+Know Uzbek/Central Asian dishes (palov, somsa, lag'mon, manti, shashlik, non, mastava, shurva, norin, achichuk) as well as world food and packaged products.
+Method: identify every visible food and drink; judge scale from plate, bowl, cutlery, hand or packaging; estimate the EDIBLE cooked weight of each in grams; use realistic cooked nutrition per 100 g, including absorbed cooking oil, dressing and sugar. If a printed label is legible, use it.
+${T?`Nutrition values must come from the USDA National Nutrient Database, not memory. Split every home-cooked or mixed dish (palov, lag'mon, manti, somsa, soup, salad) into its ingredients as eaten: cooked rice, cooked meat by cut and fatness, cooked carrots, dough or bread, absorbed oil or tail fat as its own item, sugar in drinks. Match raw or cooked state to the grams you state. Call search_usda ONCE with all ingredients (one more call only if a match is poor), choose the closest entry for each and return its id in "u". Use its household weights to check your grams. Use "u":"" only for a labelled product or when nothing fits.`:'List added oil separately only if it is not already in the per-100 g values.'} Give an honest low and high total in kcal.
+${text?'The person says (data about the meal; trust it over the photo): '+JSON.stringify(text):''}
+${prev?'Previous estimate to correct: '+JSON.stringify({name:prev.name,items:prev.items}):''}
+Reply with only one JSON object, all text in Uzbek Latin script:
+{"name":"Palov, achichuk bilan","items":[{"n":"Pishgan guruch","u":"20045","g":220,"k":130,"p":2.7,"f":0.3,"c":28}],"low":600,"high":800,"note":"one short sentence: the largest uncertainty and what to tell you to improve it"}
+g = grams eaten; k,p,f,c = kcal, protein g, fat g, carbs g PER 100 g. If there is no food, return "items":[] and say so in note.`;
+  const o={signal:me.signal,modelTier:'default'}; if(photo)o.images=[photo.blob];
+  if(T)o.tools=[{name:'search_usda',description:'Searches USDA National Nutrient Database SR28. Returns the closest entries for each query: id | name | values per 100 g | household weights. Use short English USDA-style queries such as "rice white long-grain cooked".',inputSchema:{type:'object',properties:{queries:{type:'array',items:{type:'string'},maxItems:15}},required:['queries']},execute(i){say("USDA jadvalidan qiymatlar olinmoqda…");return(Array.isArray(i.queries)?i.queries:[i.queries]).slice(0,15).map(q=>String(q).slice(0,100)+':\n'+(find(T,q).join('\n')||'no match')).join('\n\n')}}];
+  const a=await sample.json(prompt,o);
+  const its=(Array.isArray(a?.items)?a.items:[]).slice(0,20).map(i=>{const h=T?.by.get(String(i.u||'')),v=h||i;return{n:String(i.n||'Ovqat').slice(0,80),u:h?h.id:'',un:h?h.n:'',g:num(i.g,5000),k:num(v.k,902),p:num(v.p,100),f:num(v.f,100),c:num(v.c,100)}}).filter(i=>i.g);
+  if(!its.length){say(String(a?.note||"Suratda ovqat topilmadi. Yaqinroqdan, yorug'roq joyda oling."));return}
+  draft={...(prev||{day:on,thumb:photo?.thumb||''}),name:String(a.name||its[0].n).slice(0,120),items:its,base:tot(its).k,lo:Math.min(num(a.low,20000)||tot(its).k,tot(its).k),hi:Math.max(num(a.high,20000),tot(its).k),note:String(a.note||'').slice(0,300)};
+  $('hint').value=''; editor(); say("Tayyor. Grammlarni tekshirib, saqlang."); $('edit').scrollIntoView({block:'start'});
+ }catch(e){say(e?.code==='cancelled'?"To'xtatildi.":ERR[e?.code]||"Ulanishda xato bo'ldi. Yana urinib ko'ring.")}
+ finally{ctl=null;busy(false);draw()}
+}
+async function shot(f){
+ if(!f)return; const url=URL.createObjectURL(f);
+ try{
+  const im=new Image; im.src=url; await im.decode();
+  const cut=(m,sq)=>{const c=document.createElement('canvas'),w=im.naturalWidth,h=im.naturalHeight,s=Math.min(w,h);if(sq){c.width=c.height=m;c.getContext('2d').drawImage(im,(w-s)/2,(h-s)/2,s,s,0,0,m,m)}else{const q=Math.min(1,m/Math.max(w,h));c.width=r(w*q);c.height=r(h*q);c.getContext('2d').drawImage(im,0,0,c.width,c.height)}return c};
+  const blob=await new Promise(z=>cut(1400).toBlob(z,'image/jpeg',.88));
+  if(photo)URL.revokeObjectURL(photo.url);
+  photo={blob,url:URL.createObjectURL(blob),thumb:cut(132,1).toDataURL('image/jpeg',.7)};
+ }catch{say(ERR.image_rejected);return}finally{URL.revokeObjectURL(url)}
+ draft=null;editor();ask('');
+}
+for(const[b,f]of[['cam','camF'],['gal','galF']]){$(b).onclick=()=>$(f).click();$(f).onchange=e=>{const x=e.target.files[0];e.target.value='';shot(x)}}
+$('stop').onclick=()=>ctl?.abort();
+$('txt').onclick=()=>$('words').showModal();
+$('wordsF').onsubmit=e=>{e.preventDefault();const t=$('what').value.trim();if(!t)return;$('words').close();$('what').value='';photo=null;draft=null;editor();ask(t)};
+$('again').onclick=()=>{if(!draft)return;const h=$('hint').value.trim();if(!h){$('hint').focus();return}ask(h,draft)};
+document.querySelectorAll('.x').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+$('name').oninput=e=>{draft.name=e.target.value};
+$('items').oninput=e=>{const{n,f}=e.target.dataset;if(f){draft.items[n][f]=f==='n'?e.target.value:num(e.target.value,f==='g'?5000:902);if(f==='k'){draft.items[n].u='';draft.items[n].me=1}sums()}};
+$('items').onclick=e=>{const b=e.target.closest('[data-x]');if(b){draft.items.splice(b.dataset.x,1);editor()}};
+$('add').onclick=()=>{draft.items.push({n:'',g:100,k:0,p:0,f:0,c:0,me:1});editor();$('n'+(draft.items.length-1)).focus()};
+$('close').onclick=()=>{draft=photo=null;editor();say('')};
+
+function toast(t,u){$('tt').textContent=t;undoFn=u;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,6000)}
+$('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
+async function put(m){
+ const{id,...b}=m;
+ if(!col){meals=[...meals.filter(x=>x.id!==id),m];draw();toast("Xotira ulanmagan: yozuv sahifa yopilguncha turadi.");return true}
+ try{await col.doc(id).set(b);return true}catch(e){toast(e?.code==='quota_exceeded'?"Joy tugagan. Eski yozuvlarni o'chiring.":"Saqlanmadi. Yana urinib ko'ring.");return false}
+}
+const nid=()=>'m-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const body=d=>({name:d.name.trim()||'Ovqat',items:d.items.filter(i=>i.g).map(i=>({...i,n:i.n||'Tarkib'})),base:d.base||0,lo:d.lo||0,hi:d.hi||0,note:d.note||'',thumb:d.thumb||''});
+$('save').onclick=async()=>{
+ const d=draft,b=body(d); if(!b.items.length){toast("Kamida bitta tarkib qo'shing.");return}
+ $('save').disabled=true; d.nid=d.id||d.nid||nid();
+ const ok=await put({...b,id:d.nid,day:d.day,at:d.at||Date.now()}); $('save').disabled=false;
+ if(ok){if(draft===d){draft=photo=null;editor()}say('Saqlandi.');go(d.day)}
+};
+$('copy').onclick=async e=>{const b=e.target;b.disabled=true;if(await put({...body(draft),id:nid(),day:today(),at:Date.now()})){draft=null;editor();go(today());say("Bugungi kunga qo'shildi.")}b.disabled=false};
+$('del').onclick=async()=>{
+ const m=meals.find(x=>x.id===draft.id); if(!m)return;
+ try{col?await col.doc(m.id).delete():meals=meals.filter(x=>x!==m);draft=null;editor();draw();toast("Yozuv o'chirildi.",()=>put(m))}catch{toast("O'chirilmadi. Yana urinib ko'ring.")}
+};
+$('list').onclick=e=>{const b=e.target.closest('[data-id]');if(!b||ctl)return;const m=meals.find(x=>x.id===b.dataset.id);photo=null;draft=JSON.parse(JSON.stringify(m));editor();$('edit').scrollIntoView({block:'start'})};
+
+function go(k){cur=k;watch();draw()}
+$('prev').onclick=()=>go(shift(cur,-1));$('next').onclick=()=>go(shift(cur,1));
+$('week').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)};
+document.addEventListener('visibilitychange',()=>{const n=today();if(!document.hidden&&n!==known){const was=cur===known;known=n;was?go(n):draw()}});
+
+function watch(){
+ const w=mon(cur); if(!col||w===wk)return; wk=w; unsub?.(); meals=[]; ready=false;
+ const slow=setTimeout(()=>say("Yozuvlarga hali ulanib bo'lmadi, kutilmoqda…"),10000);
+ unsub=col.where('day','>=',w).where('day','<=',shift(w,6)).onSnapshot(s=>{
+  if(!s.metadata.fromCache){clearTimeout(slow);ready=true;if($('msg').textContent.startsWith('Yozuvlarga'))say('')}
+  meals=s.docs.map(d=>({...d.data(),id:d.id})).filter(m=>m.day); draw();
+ },()=>{clearTimeout(slow);ready=true;say("Yozuvlarni o'qib bo'lmadi. Sahifani yangilang.");draw()});
+}
+const PF=['sex','age','hei','wei','act','aim'];
+$('goalBtn').onclick=()=>{$('gk').value=goal;PF.forEach(i=>{if(prof[i])$(i).value=prof[i]});$('calcMsg').textContent='';$('goal').showModal()};
+$('calc').onclick=()=>{
+ for(const i of['age','hei','wei'])if(!$(i).value||!$(i).reportValidity()){$(i).focus();$('calcMsg').textContent="Yosh, bo'y va vaznni to'g'ri kiriting.";return}
+ const v=i=>Number($(i).value), k=(10*v('wei')+6.25*v('hei')-5*v('age')+v('sex'))*v('act')*v('aim');
+ $('gk').value=Math.min(6000,Math.max(v('sex')>0?1500:1200,r(k/10)*10)); $('calcMsg').textContent=`Taxminan ${fmt($('gk').value)} kkal (Mifflin–St Jeor formulasi). Saqlashni bosing.`;
+};
+$('goalF').onsubmit=async e=>{e.preventDefault();const k=num($('gk').value,6000),p=Object.fromEntries(PF.map(i=>[i,$(i).value]));
+ try{if(col)await col.doc('settings').set({goal:k,prof:p});goal=k;prof=p;$('goal').close();draw()}catch{$('calcMsg').textContent="Saqlanmadi. Yana urinib ko'ring."}};
+
+async function start(h){
+ if(h?.draft){draft=h.draft;editor();$('hint').value=h.hint||''}
+ if(h?.cur)cur=h.cur; if(h?.what)$('what').value=h.what;
+ draw();
+ try{
+  const[db,user]=C?await Promise.all([C.use('db'),C.use('user')]):[]; const id=await user?.id();
+  if(db&&id){col=db.collection('data/users/'+id);col.doc('settings').onSnapshot(s=>{const d=s.data();if(d){goal=num(d.goal,6000)||2000;prof=d.prof||{};draw()}},()=>{});watch();return}
+ }catch{}
+ ready=true;draw();if(!draft)say("Yozuvlar xotirasi bu yerda ulanmadi. claude.ai hisobingizga kirib oching.");
+}
+const hot=C?.hot; hot?.snapshot?.(()=>({draft,cur,hint:$('hint').value,what:$('what').value}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body></html>
