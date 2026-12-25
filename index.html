@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kaloriya lagani</title>
-<meta name="claude:search" content="Ovqat suratidan kaloriya hisoblaydigan shaxsiy kundalik (calorie counter, food photo tracker). Ovqat surati yuklanadi, Claude tarkibi, grammi, kaloriyasi, oqsil, yog' va uglevodini taxmin qiladi, qiymatlar USDA jadvalidan olinadi, odam tuzatib saqlaydi. Kunlik limit ko'k, sariq va qizil halqada ko'rinadi, maslahat chiqadi. Suv, choy, fitnes kunlari, vazn grafigi, mashqlar jurnali (sarflangan energiya bilan) va sport pitaniye hisobi bor. Ko'k-oq paxta gulli lagan ko'rinishida, o'zbek tilida.">
+<meta name="claude:search" content="Ovqat suratidan kaloriya hisoblaydigan shaxsiy kundalik (calorie counter, food photo tracker). Ovqat surati yuklanadi, Claude tarkibi, grammi, kaloriyasi, oqsil, yog' va uglevodini taxmin qiladi, qiymatlar USDA jadvalidan olinadi, odam tuzatib saqlaydi. Kunlik limit ko'k, sariq va qizil halqada ko'rinadi, maslahat chiqadi. Suv, choy, fitnes kunlari, vazn grafigi, trenajyorlar ro'yxati va mashqlar jurnali (sarflangan energiya bilan) va sport pitaniye hisobi bor. Ko'k-oq paxta gulli lagan ko'rinishida, o'zbek tilida.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
 <style>
@@ -85,6 +85,11 @@ dialog::backdrop{background:#0b1433b0}dialog form{display:grid;gap:14px}
 #exF{display:grid;gap:10px;margin-block:12px}#exF textarea{min-height:96px}
 #ex{display:grid}.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 72px 44px;gap:8px;align-items:end;border-top:1px solid var(--line);padding-block:12px}
 .ex .n{grid-column:1/-1}.ex output{font-weight:800;font-size:15px;white-space:nowrap;line-height:44px;text-align:end}.ex button{padding:0}.ex .w2{grid-column:span 3}
+#tr{display:grid;gap:12px;margin-block:10px 20px}#tr p{font-size:14px;color:var(--dim)}#tr .row{gap:8px;margin-top:4px}
+#tr button{text-align:start;line-height:1.2;padding:8px 12px;overflow-wrap:anywhere}#tr button small{display:block;font-weight:400;font-size:13px;color:var(--dim)}
+#tr .used{background:var(--field);color:#fff}#tr .used small{color:#fff}
+#steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-block:8px}#steps i{height:14px;border-radius:7px;background:var(--soft);border:1px solid var(--line)}#steps .f{background:#2f7bf0;border-color:#2f7bf0}
+h3{margin:12px 0 0;font-size:18px;line-height:1.3}
 #past button{display:flex;gap:12px;width:100%;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:10px 0;text-align:start;font-weight:400}#past b{margin-left:auto;flex:none;white-space:nowrap}#past span{overflow-wrap:anywhere}
 .busy #zones{display:none}
 #tip{display:grid;gap:8px;background:#fff;color:#10183a;border-radius:14px;padding:14px 16px;border-left:0}
@@ -142,7 +147,8 @@ dialog{max-height:calc(100% - 32px);overflow:auto}
 <section><h2 id="gymH">Fitnes</h2><div id="gymdays"></div><form id="gymF"><label>Bugungi vazn, kg<input id="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="Masalan: 72,4"></label><button class="go" id="gymGo">Fitnesga bordim</button><button type="button" id="gymNo">Bekor qilish</button></form><p class="dim" id="gymMsg" role="status" style="margin-top:8px"></p><svg id="chart" role="img" aria-label="Vazn o'zgarishi"></svg></section>
 </div>
 <section><h2>Mashqlar</h2><p class="big" id="exSum"></p><p class="dim" id="exInfo"></p>
-<form id="exF"><label>Nima bajardingiz? Yozing yoki yozuvingizni suratga oling<textarea id="exT" rows="3" maxlength="2000" placeholder="Masalan: qo'l oldiga gantel 12 kg, 3 podxod 15 martadan. Qo'l orqasiga blok 25 kg, 4 podxod 15 martadan"></textarea></label>
+<h3 id="trH"></h3><div id="steps"></div><p class="dim" id="trT"></p><div id="tr"></div>
+<form id="exF"><label>Yoki hammasini birdan yozing yoki yozuvingizni suratga oling<textarea id="exT" rows="3" maxlength="2000" placeholder="Masalan: qo'l oldiga gantel 12 kg, 3 podxod 15 martadan. Qo'l orqasiga blok 25 kg, 4 podxod 15 martadan"></textarea></label>
 <div class="row"><button class="go" id="exGo">Yozib qo'yish</button><button type="button" id="exCam">Suratga olish</button><button type="button" id="exGal">Galereyadan</button><button type="button" id="exRep" hidden></button><button type="button" id="exStop" hidden>To'xtatish</button></div><p class="dim" id="exMsg" role="status"></p></form>
 <input type="file" id="exCF" accept="image/*" capture="environment" hidden><input type="file" id="exGF" accept="image/*" hidden>
 <label id="durL" style="max-width:260px;margin-bottom:12px" hidden>Mashg'ulot jami necha daqiqa<input id="dur" type="number" inputmode="numeric" min="1" max="400" placeholder="Yozilsa, hisob aniqroq"></label>
@@ -155,6 +161,11 @@ dialog{max-height:calc(100% - 32px);overflow:auto}
 <p class="dim">100 grammdagi kkal, oqsil, yog' va uglevod: USDA National Nutrient Database for Standard Reference, Release 28 (2015). Gramm va tarkibni suratdan Claude chamalaydi.</p>
 </main>
 <dialog id="words"><form id="wordsF"><h2>Nima yedingiz?</h2><label>Ovqat va miqdori<textarea id="what" rows="3" maxlength="600" required placeholder="Masalan: 1 kosa mastava, yarimta non, 1 piyola ko'k choy"></textarea></label><div class="row"><button class="go">Hisoblash</button><button type="button" class="x">Yopish</button></div></form></dialog>
+<dialog id="trD"><form id="trF"><h2 id="trN"></h2>
+<div id="trOwn" style="display:grid;gap:14px"><label>Trenajyor nomi<input id="tn" maxlength="80"></label><label>Qaysi mushak<select id="tm"></select></label></div>
+<div class="two" id="trS"><label>Podxod<input id="ts" inputmode="numeric" autocomplete="off"></label><label>Marta<input id="trr" inputmode="numeric" autocomplete="off"></label><label>Vazn, kg<input id="tw" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>
+<label id="trM">Daqiqa<input id="tmin" inputmode="numeric" autocomplete="off"></label>
+<p class="dim" id="trMsg" role="status"></p><div class="row"><button class="go">Qo'shish</button><button type="button" class="x">Yopish</button></div></form></dialog>
 <dialog id="supD"><form id="supF"><h2>Sport pitaniye qo'shish</h2><p class="dim">Qiymatlarni idishdagi yorliqdan, bitta porsiya uchun yozing.</p>
 <label>Nomi<input id="sn" maxlength="80" required placeholder="Masalan: Gainer, shokoladli"></label>
 <div class="two"><label>Porsiya, g<input id="sg" type="number" inputmode="decimal" step="any" min="0.1" max="1000" required></label><label>Kaloriya, kkal<input id="sk" type="number" inputmode="decimal" step="any" min="0" max="5000" required></label><label>Oqsil, g<input id="sp" type="number" inputmode="decimal" step="any" min="0" max="1000"></label><label>Yog', g<input id="sf" type="number" inputmode="decimal" step="any" min="0" max="1000"></label><label>Uglevod, g<input id="sc" type="number" inputmode="decimal" step="any" min="0" max="1000"></label></div>
@@ -216,9 +227,25 @@ function burn(k){
  const m=mins.map((v,i)=>isMin(ex[i])?v:v*q), kc=ex.map((x,i)=>(MET[x.t]||MET.kuch)[0]*kg*m[i]/60);
  return{ex,kg,kc,sum:kc.reduce((a,b)=>a+b,0),min:m.reduce((a,b)=>a+b,0),ton:ex.reduce((a,x)=>a+(isMin(x)?0:num(x.s,50)*num(x.r,500)*num(x.w,1000)),0)};
 }
+const TR=[["Qo'l oldi (biceps)","Biseps trenajyori","Skott skameykasi"],["Qo'l orqasi (triceps)","Blokda triseps","Triseps trenajyori"],["Ko'krak","Ko'krak pressi","Kapalak (peck-deck)","Krossover"],["Orqa","Yuqori blok tortish","Pastki blok tortish","Giperekstenziya"],["Yelka","Yelka pressi","Yon tomonga ko'tarish"],["Oyoq","Oyoq pressi","Oyoq yozish","Oyoq bukish","Boldir trenajyori","Smit mashinasi"],["Press","Press trenajyori"],["Kardio","Yugurish yo'lagi","Yo'lakda tez yurish","Velotrenajyor","Ellips","Zina trenajyori"]].map(([m,...a])=>({m,a}));
+const CT={"Yugurish yo'lagi":'yugurish8',"Yo'lakda tez yurish":'tezyurish',Velotrenajyor:'velo',Ellips:'ellips',"Zina trenajyori":'zina'}, low=x=>String(x||'').trim().toLowerCase();
+function lastOf(n){for(const k of Object.keys(days).filter(k=>k<=cur).sort().reverse()){const a=(days[k].ex||[]).filter(x=>low(x.n)===low(n));if(a.length)return a[a.length-1]}}
+let trShape='', pick=null;
+function drawTr(ex){
+ const used=new Set(ex.map(x=>low(x.n))), c=used.size;
+ $('trH').textContent=`Trenajyorlar: ${c} ta`;
+ $('steps').innerHTML=Array.from({length:7},(_,i)=>`<i class="${i<c?'f':''}"></i>`).join('');
+ $('trT').textContent=!c?"Bir mashg'ulotda 5–7 ta. Ishlatgan trenajyoringizni bosing.":c<5?`Yana ${5-c} ta qo'shsangiz, 5 ta bo'ladi.`:c<7?`Bugungi reja bajarildi. Xohlasangiz, 7 tagacha yana ${7-c} ta.`:"Zo'r, 7 talik reja to'liq bajarildi.";
+ const known=new Set(TR.flatMap(g=>g.a.map(low))), own={};
+ Object.keys(days).sort().forEach(k=>(days[k].ex||[]).forEach(x=>{if(x.n&&!known.has(low(x.n)))own[low(x.n)]=x}));
+ const gs=TR.map(g=>({...g})), rest=Object.values(own).slice(-20); if(rest.length)gs.unshift({m:"O'zim qo'shganlar",a:rest.map(x=>x.n)});
+ const html=gs.map(g=>`<div><p>${esc(g.m)}</p><div class="row">${g.a.map(n=>{const l=lastOf(n);return `<button type="button" data-tr="${esc(n)}" class="${used.has(low(n))?'used':''}">${esc(n)}${used.has(low(n))?' ✓':''}${l?`<small>${isMin(l)?one(num(l.min,400))+' daqiqa':`${num(l.s,50)} × ${num(l.r,500)}${num(l.w,1000)?', '+one(num(l.w,1000))+' kg':''}`}</small>`:''}</button>`}).join('')}</div></div>`).join('')+'<div class="row"><button type="button" data-tr="">Boshqa trenajyor qo\'shish</button></div>';
+ if(html!==trShape){trShape=html;$('tr').innerHTML=html}
+}
 let exShape='', gctl=null;
 function drawEx(){
  const b=burn(cur),d=days[cur]||{},act=document.activeElement,typing=act?.tagName==='INPUT'&&$('ex').contains(act);
+ drawTr(b.ex);
  $('exSum').textContent=!b.ex.length?"Hali yozilmagan":b.kg?'≈ '+fmt(b.sum)+' kkal sarflandi':'Vazningizni yozing';
  $('exInfo').textContent=!b.ex.length?"":(b.kg?'':"Energiyani hisoblash uchun fitnes bo'limida vazningizni kiriting. ")+`${b.ex.length} ta yozuv, taxminan ${fmt(b.min)} daqiqa`+(b.ton?`, jami ${fmt(b.ton)} kg ko'tarildi`:'')+'.'+(d.dur?'':" Vaqt yozilmagani uchun har podxodga 1,5 daqiqa dam qo'shib hisoblandi.");
  $('burn').hidden=!(b.sum>0); $('burn').textContent=`Mashqda ≈ ${fmt(b.sum)} kkal sarflandi`;
@@ -427,6 +454,20 @@ t is one of: kuch (normal strength work, the default), ogir (only near-maximal l
  finally{gctl=null;if(ph)URL.revokeObjectURL(ph.url);$('exGo').disabled=$('exCam').disabled=$('exGal').disabled=false;$('exStop').hidden=true;draw()}
 }
 $('exF').onsubmit=e=>{e.preventDefault();const t=$('exT').value.trim();t?askEx(t):$('exT').focus()};
+$('tm').innerHTML=TR.map(g=>`<option>${esc(g.m)}</option>`).join('');
+const trKind=()=>{const c=pick.own?$('tm').value==='Kardio':pick.min;$('trS').hidden=c;$('trM').hidden=!c;return c};
+$('tm').onchange=()=>trKind();
+$('tr').onclick=e=>{const b=e.target.closest('[data-tr]');if(!b)return;const n=b.dataset.tr,l=n&&lastOf(n),g=TR.find(g=>g.a.includes(n));
+ pick={own:!n,n,day:cur,m:l?.m||g?.m||'',t:l?.t||CT[n]||'kuch',min:l?isMin(l):!!CT[n]};
+ $('trN').textContent=n||"Boshqa trenajyor";$('trOwn').hidden=!!n;$('tn').value='';$('ts').value=l?.s||3;$('trr').value=l?.r||15;$('tw').value=l&&l.w?one(l.w):'';$('tmin').value=l?.min||(CT[n]?10:'');
+ $('trMsg').textContent=l?"Oxirgi natijangiz qo'yildi, o'zgargan bo'lsa tuzating.":'';trKind();$('trD').showModal();(n?(pick.min?$('tmin'):$('tw')):$('tn')).focus()};
+$('trF').onsubmit=async e=>{e.preventDefault();const v=(i,max)=>{const z=Number($(i).value.trim().replace(',','.')||0);return z>=0&&z<=max?z:NaN}, c=trKind(), bad=(i,t)=>{$('trMsg').textContent=t;$(i).focus()};
+ const n=pick.own?$('tn').value.trim():pick.n; if(!n)return bad('tn',"Trenajyor nomini yozing.");
+ const x={n,m:pick.own?$('tm').value:pick.m,s:0,r:0,w:0,min:0,t:pick.own?(c?'ellips':'kuch'):pick.t};
+ if(c){x.min=v('tmin',400);if(!x.min)return bad('tmin',"Necha daqiqa bo'lganini yozing.")}
+ else{x.s=r(v('ts',50));x.r=r(v('trr',500));x.w=v('tw',1000);if(!x.s)return bad('ts',"Necha podxod bo'lganini yozing.");if(!x.r)return bad('trr',"Necha marta bo'lganini yozing.");if(!(x.w>=0))return bad('tw',"Vaznni kilogrammda yozing, masalan 25.")}
+ const on=pick.day,pre=days[on]||{},before=pre.ex||[],ok=await saveDay(on,{ex:[...before,x],gym:true});
+ if(ok){$('trD').close();toast(n+" qo'shildi.",()=>saveDay(on,{ex:before,gym:!!pre.gym}))}else $('trMsg').textContent="Saqlanmadi. Yana urinib ko'ring."};
 $('exStop').onclick=()=>gctl?.abort();
 for(const[b,f]of[['exCam','exCF'],['exGal','exGF']]){$(b).onclick=()=>$(f).click();$(f).onchange=async e=>{const x=e.target.files[0];e.target.value='';if(!x)return;let ph;try{ph=await prep(x)}catch{$('exMsg').textContent=ERR.image_rejected;return}askEx($('exT').value.trim(),ph)}}
 $('exRep').onclick=()=>{const d=days[$('exRep').dataset.k],on=cur,g=!!days[on]?.gym;if(d)saveDay(on,{ex:d.ex.map(x=>({...x})),gym:true}).then(ok=>ok&&toast("Mashqlar ko'chirildi. Raqamlarni tuzating.",()=>saveDay(on,{ex:[],gym:g})))};
