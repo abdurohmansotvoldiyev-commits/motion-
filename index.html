@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kaloriya lagani</title>
-<meta name="claude:search" content="Ovqat suratidan kaloriya hisoblaydigan shaxsiy kundalik (calorie counter, food photo tracker). Ovqat surati yuklanadi, Claude tarkibi, grammi, kaloriyasi, oqsil, yog' va uglevodini taxmin qiladi, qiymatlar USDA jadvalidan olinadi, odam tuzatib saqlaydi. Kunlik me'yor, suv, fitnes kunlari, vazn grafigi, mashqlar jurnali (sarflangan energiya bilan) va sport pitaniye hisobi bor. Ko'k-oq paxta gulli lagan ko'rinishida, o'zbek tilida.">
+<meta name="claude:search" content="Ovqat suratidan kaloriya hisoblaydigan shaxsiy kundalik (calorie counter, food photo tracker). Ovqat surati yuklanadi, Claude tarkibi, grammi, kaloriyasi, oqsil, yog' va uglevodini taxmin qiladi, qiymatlar USDA jadvalidan olinadi, odam tuzatib saqlaydi. Kunlik limit ko'k, sariq va qizil halqada ko'rinadi, maslahat chiqadi. Suv, choy, fitnes kunlari, vazn grafigi, mashqlar jurnali (sarflangan energiya bilan) va sport pitaniye hisobi bor. Ko'k-oq paxta gulli lagan ko'rinishida, o'zbek tilida.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
 <style>
@@ -59,9 +59,10 @@ main{display:grid;gap:40px;padding-block:32px 64px}
 #week button{background:none;padding:0;display:grid;grid-template-rows:22px 130px 28px;text-align:center;font-size:13px}
 #week i{display:flex;align-items:end;border-bottom:2px solid var(--ink)}
 #week u{display:block;width:100%;background:var(--field);border-radius:6px 6px 0 0}
-#week .on u{background:var(--red)}#week .on span{font-weight:800;color:var(--red)}
-:root[data-theme=dark] #week button:not(.on) u{background:#5f82f5}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #week button:not(.on) u{background:#5f82f5}}
+#week .on span{font-weight:800}#week .on span:last-child{background:var(--ink);color:var(--bg);border-radius:8px;margin-top:4px}
+:root[data-theme=dark] #week u{background:#5f82f5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #week u{background:#5f82f5}}
+#week button u.s{background:#f2b705}#week button u.q{background:#d92648}
 dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(440px,calc(100% - 32px));padding:20px}
 dialog::backdrop{background:#0b1433b0}dialog form{display:grid;gap:14px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -85,6 +86,13 @@ dialog::backdrop{background:#0b1433b0}dialog form{display:grid;gap:14px}
 #ex{display:grid}.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 72px 44px;gap:8px;align-items:end;border-top:1px solid var(--line);padding-block:12px}
 .ex .n{grid-column:1/-1}.ex output{font-weight:800;font-size:15px;white-space:nowrap;line-height:44px;text-align:end}.ex button{padding:0}.ex .w2{grid-column:span 3}
 #past button{display:flex;gap:12px;width:100%;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:10px 0;text-align:start;font-weight:400}#past b{margin-left:auto;flex:none;white-space:nowrap}#past span{overflow-wrap:anywhere}
+.busy #zones{display:none}
+#tip{display:grid;gap:8px;background:#fff;color:#10183a;border-radius:14px;padding:14px 16px;border-left:0}
+#tip strong{font-size:18px;line-height:1.25}#tip[data-z=s]{background:#ffd23d}#tip[data-z=q]{background:#c8193c;color:#fff}
+#scale{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:8px;font-size:13px}#scale span{display:flex;gap:6px;align-items:center}
+#scale i{flex:none;width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+#wbar{display:flex}#wbar i+i{background:#b8651b}
+.tea{margin-top:14px}.tea p{width:100%}
 fieldset{border:0;margin:0;padding:0}legend{font-size:14px;color:var(--dim);padding:0 0 4px}
 .wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.wd label{text-align:center}.wd input{min-height:28px;margin:0;accent-color:var(--btn)}
 dialog{max-height:calc(100% - 32px);overflow:auto}
@@ -104,11 +112,13 @@ dialog{max-height:calc(100% - 32px);overflow:auto}
   <g id="rim"></g>
   <circle cx="200" cy="200" r="127" fill="#fff" stroke="#1c3fae" stroke-width="2"/>
   <circle cx="200" cy="200" r="117" fill="none" stroke="#dde4fb" stroke-width="13"/>
+  <g id="zones" fill="none" stroke-width="13" transform="rotate(-90 200 200)"></g>
   <circle id="arc" cx="200" cy="200" r="117" fill="none" stroke="#c8193c" stroke-width="13" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 200 200)"/>
  </svg><div id="mid"><b id="kcal">0</b><span id="left"></span></div><img id="pic" alt="Tanlangan ovqat surati" hidden></div>
  <div id="side">
   <div id="days" class="row"><button id="prev" aria-label="Oldingi kun">‹</button><strong id="day"></strong><button id="next" aria-label="Keyingi kun">›</button></div>
-  <div id="mac"></div><p id="burn" hidden></p>
+  <div id="mac"></div>
+  <div id="tip" role="status"><strong id="tipH"></strong><span id="tipT"></span></div><div id="scale"></div><p id="burn" hidden></p>
   <div id="shoot"><button id="cam" class="go">Ovqatni suratga olish</button><button id="gal">Galereyadan</button><button id="txt">Yozib kiritish</button></div>
   <button id="stop" hidden>To'xtatish</button>
   <p id="msg" role="status"></p>
@@ -127,7 +137,8 @@ dialog{max-height:calc(100% - 32px);overflow:auto}
  <div class="row"><button id="save" class="go">Saqlash</button><button id="copy">Bugun yana yedim</button><button id="del">O'chirish</button><button id="close">Yopish</button></div>
 </section>
 <div id="pair">
-<section><h2>Suv</h2><p class="big" id="wsum"></p><div id="wbar"><i></i></div><div class="row"><button class="go" data-w="250">+250 ml</button><button data-w="500">+500 ml</button><button data-w="1000">+1 litr</button><button data-w="-250">−250 ml</button></div></section>
+<section><h2>Suv va choy</h2><p class="big" id="wsum"></p><p class="dim" id="wtxt"></p><div id="wbar"><i></i><i></i></div><div class="row"><button class="go" data-w="250">+250 ml</button><button data-w="500">+500 ml</button><button data-w="1000">+1 litr</button><button data-w="-250">−250 ml</button></div>
+<div class="row tea"><p id="teaT"></p><button data-t="1">+1</button><button data-t="2">+2</button><button data-t="3">+3</button><button data-t="4">+4</button><button data-t="-1">−1</button><button id="sugar">Shakar, 1 choy qoshiq (16 kkal)</button></div></section>
 <section><h2 id="gymH">Fitnes</h2><div id="gymdays"></div><form id="gymF"><label>Bugungi vazn, kg<input id="kg" type="text" inputmode="decimal" autocomplete="off" placeholder="Masalan: 72,4"></label><button class="go" id="gymGo">Fitnesga bordim</button><button type="button" id="gymNo">Bekor qilish</button></form><p class="dim" id="gymMsg" role="status" style="margin-top:8px"></p><svg id="chart" role="img" aria-label="Vazn o'zgarishi"></svg></section>
 </div>
 <section><h2>Mashqlar</h2><p class="big" id="exSum"></p><p class="dim" id="exInfo"></p>
@@ -136,7 +147,7 @@ dialog{max-height:calc(100% - 32px);overflow:auto}
 <input type="file" id="exCF" accept="image/*" capture="environment" hidden><input type="file" id="exGF" accept="image/*" hidden>
 <label id="durL" style="max-width:260px;margin-bottom:12px" hidden>Mashg'ulot jami necha daqiqa<input id="dur" type="number" inputmode="numeric" min="1" max="400" placeholder="Yozilsa, hisob aniqroq"></label>
 <div id="ex"></div><div id="past" style="margin-top:16px"></div>
-<p class="dim" style="margin-top:12px">Energiya = MET × tana vazni × vaqt. MET qiymatlari: Compendium of Physical Activities (2011). Natija taxminiy. U yeyish me'yoriga qo'shilmaydi, chunki me'yor hisoblagichidagi "Harakat" mashqni allaqachon hisobga oladi.</p></section>
+<p class="dim" style="margin-top:12px">Energiya = MET × tana vazni × vaqt. MET qiymatlari: Compendium of Physical Activities (2011). Natija taxminiy. U yeyish limitiga qo'shilmaydi, chunki limit hisoblagichidagi "Harakat" mashqni allaqachon hisobga oladi.</p></section>
 <section><h2>Sport pitaniye</h2><p class="dim">Ichganingizda bosing: kaloriyasi va oqsili kunlik hisobga qo'shiladi.</p><div id="sups"></div><button id="supNew">O'z mahsulotimni qo'shish</button></section>
 <section><h2 id="listH">Yeyilgan ovqatlar</h2><div id="list"></div></section>
 <section><h2>Shu hafta</h2><p class="dim" id="avg"></p><div id="week"></div></section>
@@ -151,13 +162,15 @@ dialog{max-height:calc(100% - 32px);overflow:auto}
 <dialog id="goal"><form id="goalF"><h2>Sozlash</h2>
 <label>Ismingiz<input id="uname" maxlength="40" autocomplete="given-name"></label>
 <label>Kunlik suv, ml<input id="wg" type="number" inputmode="numeric" min="500" max="6000" step="50" required></label>
+<label>1 piyola choy, ml<input id="cup" type="number" inputmode="numeric" min="50" max="500" step="10" required></label>
 <fieldset><legend>Fitnes kunlari</legend><div class="wd" id="gd"></div></fieldset>
-<label>Kunlik kaloriya, kkal<input id="gk" type="number" inputmode="numeric" min="1200" max="6000" required></label>
-<p class="dim">Bilmasangiz, quyidagilarni to'ldirib hisoblang (18 yoshdan kattalar uchun).</p>
+<label>Kunlik limit, kkal<input id="gk" type="number" inputmode="numeric" min="1200" max="6000" required></label>
+<label>Limitdan necha kkal oshsa, qizil bo'lsin<input id="rz" type="number" inputmode="numeric" min="100" max="2000" step="50" required></label>
+<p class="dim">Limitni bilmasangiz, quyidagilarni to'ldirib hisoblang (18 yoshdan kattalar uchun).</p>
 <div class="two"><label>Jins<select id="sex"><option value="5">Erkak</option><option value="-161">Ayol</option></select></label><label>Yosh<input id="age" type="number" inputmode="numeric" min="18" max="100"></label><label>Bo'y, sm<input id="hei" type="number" inputmode="numeric" min="120" max="230"></label><label>Vazn, kg<input id="wei" type="number" inputmode="decimal" step="0.1" min="35" max="300"></label></div>
 <label>Harakat<select id="act"><option value="1.2">Asosan o'tirib ishlayman</option><option value="1.375">Haftasiga 1–3 marta mashq</option><option value="1.55">Haftasiga 3–5 marta mashq</option><option value="1.725">Deyarli har kuni og'ir mashq</option></select></label>
-<label>Maqsad<select id="aim"><option value="1">Vaznni saqlash</option><option value="0.85">Sekin ozish</option><option value="1.1">Vazn olish</option></select></label>
-<button type="button" id="calc">Me'yorni hisoblash</button><p id="calcMsg" class="dim" role="status"></p>
+<label>Maqsad<select id="aim"><option value="0.85">Sekin ozish</option><option value="1">Vaznni saqlash</option><option value="1.1">Vazn olish</option></select></label>
+<button type="button" id="calc">Limitni hisoblash</button><p id="calcMsg" class="dim" role="status"></p>
 <div class="row"><button class="go">Saqlash</button><button type="button" class="x">Yopish</button></div></form></dialog>
 <div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Qaytarish</button></div>
 <script>
@@ -184,7 +197,7 @@ const say=t=>$('msg').textContent=t;
 
 $('rim').innerHTML=Array.from({length:12},(_,i)=>`<use href="#boll" transform="rotate(${i*30} 200 200)"/><use href="#leaf" transform="rotate(${i*30+15} 200 200)"/>`).join('');
 
-let me={name:'',water:2500,gym:[1,3,5]}, days={}, daysOk=false, sups=[], q=Promise.resolve();
+let me={name:'',water:2500,gym:[1,3,5],cup:150,red:1000}, days={}, daysOk=false, sups=[], q=Promise.resolve();
 const SUP=[{id:'whey',n:'Zardob oqsili (whey protein)',g:32,k:352,p:78.13,f:1.56,c:6.25,u:'14066',un:'Beverages, Protein powder whey based'},{id:'cre',n:'Kreatin monogidrat',g:5,k:0,p:0,f:0,c:0,me:1}];
 const kgs=v=>String(r(v*10)/10).replace('.',','), one=v=>String(r(v*10)/10).replace('.',',');
 function saveDay(k,patch){
@@ -222,7 +235,10 @@ let shown='';
 function drawDay(){
  const d=days[cur]||{}, w=num(d.water,20000), n=today(), wd=day(cur).getDay(), plan=me.gym.includes(wd);
  $('hi').textContent=me.name?'Salom, '+me.name+'!':'Kaloriya lagani';
- $('wsum').textContent=fmt(w)+' / '+fmt(me.water)+' ml'; $('wbar').firstChild.style.width=Math.min(100,w/me.water*100)+'%';
+ const cups=num(d.tea,100), tm=cups*me.cup, full=Math.max(me.water,w+tm);
+ $('wsum').textContent=fmt(w+tm)+' / '+fmt(me.water)+' ml'; $('wtxt').textContent=`Suv ${fmt(w)} ml, choy ${cups} piyola (${fmt(tm)} ml)`;
+ $('wbar').children[0].style.width=w/full*100+'%';$('wbar').children[1].style.width=tm/full*100+'%';
+ $('teaT').textContent=`Choy, piyola (1 piyola = ${me.cup} ml)`; document.querySelector('[data-t="-1"]').disabled=!cups;
  document.querySelector('[data-w="-250"]').disabled=!w;
  $('gymH').textContent=cur===n&&plan&&!d.gym?'Bugun fitnes kuni':'Fitnes';
  const m0=mon(cur);
@@ -237,19 +253,36 @@ function drawDay(){
   sv.innerHTML=`<polyline points="${ws.map(x=>X(x)+','+Y(x)).join(' ')}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round"/>`+ws.map(x=>`<circle cx="${X(x)}" cy="${Y(x)}" r="4.5" fill="var(--red)"/>`).join('')+[[a,'start',12],[z,'end',W-12]].map(([x,an,px])=>`<text x="${px}" y="${Y(x)-12}" text-anchor="${an}" font-size="14" font-weight="800" fill="var(--ink)">${kgs(x.v)}</text><text x="${px}" y="${H-6}" text-anchor="${an}" font-size="13" fill="var(--dim)">${lab(x)}</text>`).join('')}
  $('sups').innerHTML=[...SUP,...sups].map(x=>`<div class="sup"><span><strong>${esc(x.n)}</strong><span class="dim">${one(num(x.g,1000))} g: ${fmt(num(x.k,902)*num(x.g,1000)/100)} kkal, oqsil ${one(num(x.p,100)*num(x.g,1000)/100)} g</span></span><button data-s="${esc(x.id)}">Ichdim</button>${x.kind?`<button data-sd="${esc(x.id)}" aria-label="${esc(x.n)} – o'chirish">✕</button>`:''}</div>`).join('');
 }
+const zone=k=>k>=goal+me.red?'q':k>goal?'s':'';
+function drawTip(t,ms){
+ const lim=goal, hot=lim+me.red, max=hot+me.red*.4, z=zone(t.k), pc=v=>v/max*100, n=today(), kg=massOf(cur);
+ const seg=(a,b,c)=>b>a?`<circle cx="200" cy="200" r="117" pathLength="100" stroke="${c}" stroke-dasharray="${pc(b-a)} 200" stroke-dashoffset="${-pc(a)}"/>`:'';
+ $('zones').innerHTML=seg(0,lim,'#d3dcfa')+seg(lim,hot,'#ffefb0')+seg(hot,max,'#f7c6d0')+seg(0,Math.min(t.k,lim),'#1c3fae')+seg(lim,Math.min(t.k,hot),'#f2b705')+seg(hot,Math.min(t.k,max),'#d92648');
+ $('scale').innerHTML=[['#1c3fae',fmt(lim)+' gacha'],['#f2b705',fmt(lim)+' dan'],['#d92648',fmt(hot)+' dan']].map(([c,x])=>`<span><i style="background:${c}"></i>${x}</span>`).join('');
+ const top=ms.map(m=>[tot(m.items).k,m.name]).sort((a,b)=>b[0]-a[0])[0], needP=kg?r(kg*1.6-t.p):0, left=lim-t.k;
+ let h,x;
+ if(z==='q'){h=`Limitdan ${fmt(t.k-lim)} kkal oshdi, qizil chegaradasiz`;x=`Eng ko'p kaloriya: ${top[1]} (${fmt(top[0])} kkal). Keyingi safar shu porsiyani kichraytiring.`+(cur===n?" Bugunga yetarli, shakarsiz choy yoki suv iching. Ertaga och qolmang, odatdagi limitga qayting.":'')}
+ else if(z==='s'){h=`Limitdan ${fmt(t.k-lim)} kkal o'tdingiz`;x=(cur===n?"Och bo'lsangiz, bodring, pomidor yoki ko'kat yeng. Non, yog' va shirinlikni bugun to'xtating. ":'')+`Yana ${fmt(hot-t.k)} kkal qo'shilsa, qizilga o'tadi.`}
+ else if(!t.k){h=`Limit: ${fmt(lim)} kkal`;x=cur===n?"Birinchi ovqatda tuxum, tvorog yoki go'sht bo'lsa, to'qlik uzoqroq saqlanadi.":"Bu kunda ovqat yozilmagan."}
+ else if(left<lim*.25){h=`Limitga ${fmt(left)} kkal qoldi`;x=cur===n?"Keyingi ovqat yengil bo'lsin: salat, yog'siz sho'rva yoki qovurilmagan tovuq. Nonni kamaytiring.":"Limitdan oshmagansiz."}
+ else{h=`Yana ${fmt(left)} kkal yeyishingiz mumkin`;x=cur!==n?"Limitdan oshmagansiz.":needP>15?`Oqsil kamroq: yana ${needP} g atrofida kerak. Tuxum, tovuq, baliq, tvorog yoki protein mos keladi.`:"Yarim likop sabzavot, qolgani go'sht va garnir bo'lsa, ozish osonroq bo'ladi."}
+ if(!prof.wei&&!z&&cur===n)x+=" Limit hozir umumiy. “Sozlash”da bo'y, vazn va yoshingizni kiritib, “Sekin ozish” uchun o'zingiznikini hisoblang.";
+ $('tip').dataset.z=z; if($('tipH').textContent!==h)$('tipH').textContent=h; if($('tipT').textContent!==x)$('tipT').textContent=x;
+}
 function draw(){
  drawDay();drawEx();
  const ms=meals.filter(m=>m.day===cur).sort((a,b)=>a.at-b.at), t=tot(ms.flatMap(m=>m.items||[])), d=day(cur), n=today();
  $('day').textContent=(cur===n?'Bugun, ':cur===shift(n,-1)?'Kecha, ':'')+d.getDate()+'-'+MON[d.getMonth()];
  $('next').disabled=cur>=n;
  $('kcal').textContent=fmt(t.k);
- $('left').textContent=t.k>goal?fmt(t.k-goal)+' kkal ortiq':'kkal, yana '+fmt(goal-t.k);
- if(!ctl)$('arc').setAttribute('stroke-dasharray',Math.min(100,t.k/goal*100)+' 100');
+ $('left').textContent=t.k>goal?'kkal, '+fmt(t.k-goal)+' ortiq':'kkal, yana '+fmt(goal-t.k);
+ if(!ctl)$('arc').setAttribute('stroke-dasharray','0 100');
+ drawTip(t,ms);
  $('mac').innerHTML=[['Oqsil',t.p],["Yog'",t.f],['Uglevod',t.c]].map(([a,b])=>`<div><b>${fmt(b)} g</b>${a}</div>`).join('');
  $('list').innerHTML=ms.length?ms.map(m=>{const x=new Date(m.at),s=tot(m.items);return `<button class="meal" data-id="${esc(m.id)}">${/^data:image\/jpeg;base64,[\w+/=]+$/.test(m.thumb)?`<img src="${m.thumb}" alt="">`:'<i></i>'}<span><strong>${esc(m.name)}</strong><span class="dim">${pad(x.getHours())}:${pad(x.getMinutes())}, ${fmt((m.items||[]).reduce((a,i)=>a+num(i.g,5000),0))} g</span></span><b>${fmt(s.k)}</b></button>`}).join(''):`<p class="dim" style="padding-top:12px">${ready?"Bu kunda hali yozuv yo'q. Ovqatni suratga oling, natija shu yerda chiqadi.":'Yuklanmoqda…'}</p>`;
  const m0=mon(cur), ds=WD.map((w,i)=>{const k=shift(m0,i);return{w,k,v:tot(meals.filter(m=>m.day===k).flatMap(m=>m.items||[])).k}}), top=Math.max(goal,...ds.map(x=>x.v)), has=ds.filter(x=>x.v);
- $('week').innerHTML=ds.map(x=>`<button data-k="${x.k}" class="${x.k===cur?'on':''}" ${x.k>n?'disabled':''} aria-label="${x.w}, ${fmt(x.v)} kkal"><span>${x.v?fmt(x.v):''}</span><i><u style="height:${x.v/top*100}%"></u></i><span>${x.w}</span></button>`).join('');
- $('avg').textContent=(has.length?`Yozilgan kunlarda o'rtacha ${fmt(has.reduce((a,x)=>a+x.v,0)/has.length)} kkal. `:'')+`Me'yor ${fmt(goal)} kkal.`;
+ $('week').innerHTML=ds.map(x=>`<button data-k="${x.k}" class="${x.k===cur?'on':''}" ${x.k>n?'disabled':''} aria-label="${x.w}, ${fmt(x.v)} kkal"><span>${x.v?fmt(x.v):''}</span><i><u class="${zone(x.v)}" style="height:${x.v/top*100}%"></u></i><span>${x.w}</span></button>`).join('');
+ $('avg').textContent=(has.length?`Yozilgan kunlarda o'rtacha ${fmt(has.reduce((a,x)=>a+x.v,0)/has.length)} kkal. `:'')+`Limit ${fmt(goal)} kkal.`;
 }
 function sums(){
  const t=tot(draft.items);
@@ -364,6 +397,8 @@ function watch(){
  },()=>{clearTimeout(slow);ready=true;say("Yozuvlarni o'qib bo'lmadi. Sahifani yangilang.");draw()});
 }
 document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const v=num(num(days[cur]?.water,20000)+Number(b.dataset.w),20000);saveDay(cur,{water:v})});
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)saveDay(cur,{tea:num(num(days[cur]?.tea,100)+Number(b.dataset.t),100)})});
+$('sugar').onclick=async e=>{const b=e.currentTarget;b.disabled=true;const m={id:nid(),day:cur,at:Date.now(),name:'Choyga shakar',items:[{n:'Shakar',g:4.2,k:387,p:0,f:0,c:99.98,u:'19335',un:'Sugars, granulated'}],base:0,lo:0,hi:0,note:'',thumb:''};if(await put(m)&&col)toast("Shakar qo'shildi: 16 kkal.",()=>col.doc(m.id).delete().catch(()=>toast("Qaytarilmadi.")));b.disabled=false};
 $('gymdays').onclick=e=>{const b=e.target.closest('[data-k]');if(b)go(b.dataset.k)};
 $('gymF').onsubmit=async e=>{e.preventDefault();const t=$('kg').value.trim().replace(',','.'),v=Number(t);
  if(t&&!(v>=30&&v<=350)){$('gymMsg').textContent="Vaznni kilogrammda yozing, masalan 72,4.";$('kg').focus();return}
@@ -415,14 +450,14 @@ $('sups').onclick=async e=>{const b=e.target.closest('button');if(!b)return;cons
 $('gd').innerHTML=WD.map((w,i)=>`<label>${w}<input type="checkbox" id="gd${(i+1)%7}"></label>`).join('');
 let cw=0;const ro=new ResizeObserver(()=>{const w=$('chart').parentNode.clientWidth;if(w!==cw){cw=w;drawDay()}});ro.observe($('chart').parentNode);
 const PF=['sex','age','hei','wei','act','aim'];
-$('goalBtn').onclick=()=>{$('gk').value=goal;$('uname').value=me.name;$('wg').value=me.water;for(let i=0;i<7;i++)$('gd'+i).checked=me.gym.includes(i);PF.forEach(i=>{if(prof[i])$(i).value=prof[i]});const lw=Object.keys(days).filter(k=>days[k].kg).sort().pop();if(lw)$('wei').value=days[lw].kg;$('calcMsg').textContent='';$('goal').showModal()};
+$('goalBtn').onclick=()=>{$('gk').value=goal;$('uname').value=me.name;$('wg').value=me.water;$('cup').value=me.cup;$('rz').value=me.red;for(let i=0;i<7;i++)$('gd'+i).checked=me.gym.includes(i);PF.forEach(i=>{if(prof[i])$(i).value=prof[i]});const lw=Object.keys(days).filter(k=>days[k].kg).sort().pop();if(lw)$('wei').value=days[lw].kg;$('calcMsg').textContent='';$('goal').showModal()};
 $('calc').onclick=()=>{
  for(const i of['age','hei','wei'])if(!$(i).value||!$(i).reportValidity()){$(i).focus();$('calcMsg').textContent="Yosh, bo'y va vaznni to'g'ri kiriting.";return}
  const v=i=>Number($(i).value), k=(10*v('wei')+6.25*v('hei')-5*v('age')+v('sex'))*v('act')*v('aim');
  $('gk').value=Math.min(6000,Math.max(v('sex')>0?1500:1200,r(k/10)*10)); $('calcMsg').textContent=`Taxminan ${fmt($('gk').value)} kkal (Mifflin–St Jeor formulasi). Saqlashni bosing.`;
 };
 $('goalF').onsubmit=async e=>{e.preventDefault();const k=num($('gk').value,6000),p=Object.fromEntries(PF.map(i=>[i,$(i).value]));
- const m={name:$('uname').value.trim(),water:num($('wg').value,6000)||2500,gym:[0,1,2,3,4,5,6].filter(i=>$('gd'+i).checked)};
+ const m={name:$('uname').value.trim(),water:num($('wg').value,6000)||2500,cup:num($('cup').value,500)||150,red:num($('rz').value,2000)||1000,gym:[0,1,2,3,4,5,6].filter(i=>$('gd'+i).checked)};
  try{if(col)await col.doc('settings').set({goal:k,prof:p,...m});goal=k;prof=p;me=m;$('goal').close();draw()}catch{$('calcMsg').textContent="Saqlanmadi. Yana urinib ko'ring."}};
 
 async function start(h={}){
@@ -432,7 +467,7 @@ async function start(h={}){
  draw(); if(h?.kg)$('kg').value=h.kg;
  try{
   const[db,user]=C?await Promise.all([C.use('db'),C.use('user')]):[]; const id=await user?.id();
-  if(db&&id){col=db.collection('data/users/'+id);col.doc('settings').onSnapshot(s=>{const d=s.data();if(d){goal=num(d.goal,6000)||2000;prof=d.prof||{};me={name:String(d.name||''),water:num(d.water,6000)||2500,gym:Array.isArray(d.gym)?d.gym:[1,3,5]};draw()}},()=>{});
+  if(db&&id){col=db.collection('data/users/'+id);col.doc('settings').onSnapshot(s=>{const d=s.data();if(d){goal=num(d.goal,6000)||2000;prof=d.prof||{};me={name:String(d.name||''),water:num(d.water,6000)||2500,cup:num(d.cup,500)||150,red:num(d.red,2000)||1000,gym:Array.isArray(d.gym)?d.gym:[1,3,5]};draw()}},()=>{});
    col.where('kind','==','day').onSnapshot(s=>{if(!s.metadata.fromCache)daysOk=true;days=Object.fromEntries(s.docs.map(x=>[x.data().day,x.data()]));draw()},()=>{});
    col.where('kind','==','sup').onSnapshot(s=>{sups=s.docs.map(x=>({...x.data(),id:x.id}));draw()},()=>{});watch();return}
  }catch{}
